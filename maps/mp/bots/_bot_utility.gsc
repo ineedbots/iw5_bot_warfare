@@ -156,7 +156,8 @@ BotBuiltinBotAngles( angles )
 */
 is_host()
 {
-	return ( isdefined( self.pers[ "bot_host" ] ) && self.pers[ "bot_host" ] );
+	reduce_a_copy = self.pers[ "bot_host" ]; // t4 and all of iw copies arrays off of ent fields, even into temporaries
+	return ( isdefined( reduce_a_copy ) && reduce_a_copy );
 }
 
 /*
@@ -219,7 +220,11 @@ is_bot()
 	assert( isdefined( self ) );
 	assert( isplayer( self ) );
 	
-	return ( ( isdefined( self.pers[ "isBot" ] ) && self.pers[ "isBot" ] ) || ( isdefined( self.pers[ "isBotWarfare" ] ) && self.pers[ "isBotWarfare" ] ) || issubstr( self getguid() + "", "bot" ) );
+	reduce_a_copy = self.pers;
+	isBot = reduce_a_copy[ "isBot" ];
+	isBotWarfare = reduce_a_copy[ "isBotWarfare" ];
+	
+	return ( ( isdefined( isBot ) && isBot ) || ( isdefined( isBotWarfare ) && isBotWarfare ) || issubstr( self getguid() + "", "bot" ) );
 }
 
 /*
@@ -869,12 +874,12 @@ getBotToKick()
 			continue;
 		}
 		
-		if ( !isdefined( bot.pers ) || !isdefined( bot.pers[ "bots" ] ) || !isdefined( bot.pers[ "bots" ][ "skill" ] ) || !isdefined( bot.pers[ "bots" ][ "skill" ][ "base" ] ) )
+		if ( !isdefined( bot.bot_pers ) || !isdefined( bot.bot_pers.skill ) || !isdefined( bot.bot_pers.skill.base ) )
 		{
 			continue;
 		}
 		
-		if ( isdefined( tokick ) && bot.pers[ "bots" ][ "skill" ][ "base" ] > tokick.pers[ "bots" ][ "skill" ][ "base" ] )
+		if ( isdefined( tokick ) && bot.bot_pers.skill.base > tokick.bot_pers.skill.base )
 		{
 			continue;
 		}
@@ -897,12 +902,12 @@ getBotToKick()
 			continue;
 		}
 		
-		if ( !isdefined( bot.pers ) || !isdefined( bot.pers[ "bots" ] ) || !isdefined( bot.pers[ "bots" ][ "skill" ] ) || !isdefined( bot.pers[ "bots" ][ "skill" ][ "base" ] ) )
+		if ( !isdefined( bot.bot_pers ) || !isdefined( bot.bot_pers.skill ) || !isdefined( bot.bot_pers.skill.base ) )
 		{
 			continue;
 		}
 		
-		if ( isdefined( tokick ) && bot.pers[ "bots" ][ "skill" ][ "base" ] > tokick.pers[ "bots" ][ "skill" ][ "base" ] )
+		if ( isdefined( tokick ) && bot.bot_pers.skill.base > tokick.bot_pers.skill.base )
 		{
 			continue;
 		}
@@ -964,7 +969,7 @@ bot_wait_for_host()
 	
 	for ( i = getdvarfloat( "bots_main_waitForHostTime" ); i > 0; i -= 0.05 )
 	{
-		if ( isdefined( host.pers[ "team" ] ) )
+		if ( isdefined( host.team ) )
 		{
 			break;
 		}
@@ -972,14 +977,14 @@ bot_wait_for_host()
 		wait 0.05;
 	}
 	
-	if ( !isdefined( host.pers[ "team" ] ) )
+	if ( !isdefined( host.team ) )
 	{
 		return;
 	}
 	
 	for ( i = getdvarfloat( "bots_main_waitForHostTime" ); i > 0; i -= 0.05 )
 	{
-		if ( host.pers[ "team" ] == "allies" || host.pers[ "team" ] == "axis" )
+		if ( host.team == "allies" || host.team == "axis" )
 		{
 			break;
 		}
@@ -2161,14 +2166,14 @@ GetNearestWaypointWithSight( pos )
 	
 	for ( i = level.waypoints.size - 1; i >= 0; i-- )
 	{
-		if ( !bullettracepassed( pos + ( 0, 0, 15 ), level.waypoints[ i ].origin + ( 0, 0, 15 ), false, undefined ) )
+		curdis = distancesquared( level.waypoints[ i ].origin, pos );
+		
+		if ( curdis > dist )
 		{
 			continue;
 		}
 		
-		curdis = distancesquared( level.waypoints[ i ].origin, pos );
-		
-		if ( curdis > dist )
+		if ( !bullettracepassed( pos + ( 0, 0, 15 ), level.waypoints[ i ].origin + ( 0, 0, 15 ), false, undefined ) )
 		{
 			continue;
 		}
@@ -3582,7 +3587,7 @@ getperkupgrade( perkName )
 		return "specialty_null";
 	}
 	
-	if ( !isdefined( self.pers[ "bots" ][ "unlocks" ][ "upgraded_" + perkName ] ) || !self.pers[ "bots" ][ "unlocks" ][ "upgraded_" + perkName ] )
+	if ( !isdefined( self.bot_pers.unlocks[ "upgraded_" + perkName ] ) || !self.bot_pers.unlocks[ "upgraded_" + perkName ] )
 	{
 		return "specialty_null";
 	}
@@ -3661,7 +3666,7 @@ loadoutallperks( loadoutEquipment, loadoutPerk1, loadoutPerk2, loadoutPerk3, loa
 			continue;
 		}
 		
-		if ( isdefined( self.pers[ "bots" ][ "unlocks" ][ "upgraded_" + perk ] ) && self.pers[ "bots" ][ "unlocks" ][ "upgraded_" + perk ] )
+		if ( isdefined( self.bot_pers.unlocks[ "upgraded_" + perk ] ) && self.bot_pers.unlocks[ "upgraded_" + perk ] )
 		{
 			self giveperk( upgrade, true );
 		}
@@ -3699,7 +3704,7 @@ playerModelForWeapon( weapon, secondary )
 			break;
 			
 		case "weapon_sniper":
-			if ( level.environment != "" && game[ team ] != "opforce_africa" && isdefined( self.pers[ "bots" ][ "unlocks" ][ "ghillie" ] ) && self.pers[ "bots" ][ "unlocks" ][ "ghillie" ] )
+			if ( level.environment != "" && game[ team ] != "opforce_africa" && isdefined( self.bot_pers.unlocks[ "ghillie" ] ) && self.bot_pers.unlocks[ "ghillie" ] )
 			{
 				[[ game[ team + "_model" ][ "GHILLIE" ] ]]();
 			}
