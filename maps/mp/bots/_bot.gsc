@@ -329,19 +329,20 @@ target_burst_limit()
 		{
 			old = level.bots_target_burst_queue.head;
 			level.bots_target_burst_queue.head = old.next;
+			old.next = undefined; // Release the rest of the queue.
 			
 			if ( !isdefined( level.bots_target_burst_queue.head ) )
 			{
 				level.bots_target_burst_queue.tail = undefined;
 			}
-
+			
 			if ( isdefined( old.player ) )
 			{
 				old.player notify( "target_burst_limit" );
 			}
-
+			
 			count++;
-
+			
 			if ( count >= level.bots_target_burst_limit )
 			{
 				break;
@@ -362,30 +363,35 @@ updateTargetUpdateInterval()
 		level.bots_target_update_interval = 0.05;
 		level.bots_target_burst_limit = 18;
 		level.bots_target_burst_update_interval = 0.05;
+		level.bots_target_more_than_head = true;
 	}
 	else if ( quality == 1 )
 	{
 		level.bots_target_update_interval = 0.1;
 		level.bots_target_burst_limit = 12;
 		level.bots_target_burst_update_interval = 0.05;
+		level.bots_target_more_than_head = true;
 	}
 	else if ( quality == 2 )
 	{
 		level.bots_target_update_interval = 0.2;
 		level.bots_target_burst_limit = 6;
 		level.bots_target_burst_update_interval = 0.05;
+		level.bots_target_more_than_head = true;
 	}
 	else if ( quality == 3 )
 	{
 		level.bots_target_update_interval = 0.4;
 		level.bots_target_burst_limit = 3;
 		level.bots_target_burst_update_interval = 0.05;
+		level.bots_target_more_than_head = false;
 	}
 	else
 	{
 		level.bots_target_update_interval = 0.8;
 		level.bots_target_burst_limit = 1;
 		level.bots_target_burst_update_interval = 0.1;
+		level.bots_target_more_than_head = false;
 	}
 }
 
